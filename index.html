@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+  <title>Mistress Household · April 2026 Schedule</title>
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    body {
+      background: #0d0b09;
+      margin: 0;
+      padding: 0;
+      font-family: 'DM Sans', sans-serif;
+    }
+    /* Base print styles (will be complemented by component inline styles) */
+    @media print {
+      .no-print {
+        display: none !important;
+      }
+      body {
+        background: white !important;
+        color: #111 !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <!-- React + ReactDOM + Babel for JSX -->
+  <script src="https://cdn.jsdelivr.net/npm/react@18.2.0/umd/react.development.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/react-dom@18.2.0/umd/react-dom.development.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@babel/standalone/babel.min.js"></script>
+
+  <script type="text/babel">
+    // ─── DATA ───────────────────────────────────────────────────────────────
+    const PEOPLE = {
+      mistress: { name: "Mistress", short: "M", color: "#c9a84c", emoji: "👑" },
+      sanchez:  { name: "Miss Sanchez", short: "S", color: "#7c9e87", emoji: "🌿" },
+      bashar:   { name: "Bashar", short: "B", color: "#8fa3c7", emoji: "⭐" },
+      out:      { name: "Order In / Go Out", short: "🍕", color: "#e07050", emoji: "🍽️" },
+    };
+
+    const ACTIVITIES = {
+      movie:      { label: "Movie Night", emoji: "🎬", color: "#9b7ec8" },
+      discussion: { label: "Open Discussion", emoji: "💬", color: "#e8a84c" },
+      boardgames: { label: "Board Games", emoji: "🎲", color: "#7ec87e" },
+      jacuzzi:    { label: "Jacuzzi Night", emoji: "🛁", color: "#4cb8e8" },
+      sauna:      { label: "Sauna Session", emoji: "🔥", color: "#e86a4c" },
+      reflection: { label: "Reflection & Meditation", emoji: "🧘", color: "#c87eb0" },
+      dineout:    { label: "Dine Out / Order In", emoji: "🍽️", color: "#e07050" },
+    };
+
+    const DISCUSSION_TOPICS = [
+      "Current Events & World Affairs",
+      "Personal Goals & Vision Boards",
+      "Something New We Each Learned",
+      "Dream Destinations & Travel Wishes",
+    ];
+
+    // Week pattern: Mon=movie/Miss Sanchez, Tue=discussion/Bashar, Wed=boardgames/Mistress,
+    // Thu=jacuzzi/Miss Sanchez, Fri=sauna/Mistress, Sat=reflection/Bashar, Sun=dineout
+    const WEEK_PATTERN = [
+      { day: "Mon", cook: "sanchez",  activity: "movie" },
+      { day: "Tue", cook: "bashar",   activity: "discussion" },
+      { day: "Wed", cook: "mistress", activity: "boardgames" },
+      { day: "Thu", cook: "sanchez",  activity: "jacuzzi" },
+      { day: "Fri", cook: "mistress", activity: "sauna" },
+      { day: "Sat", cook: "bashar",   activity: "reflection" },
+      { day: "Sun", cook: "out",      activity: "dineout" },
+    ];
+
+    // April 2026 dinners (30 days)
+    const DINNERS = [
+      { date: 1,  flag: "🇳🇬", cuisine: "Nigerian",        meal: "Jollof Rice & Grilled Chicken",            tip: "High-protein. Weight-loss: smaller rice portion." },
+      { date: 2,  flag: "🇱🇧", cuisine: "Lebanese",        meal: "Lamb Kofta, Tabbouleh & Hummus",           tip: "High-protein, low-carb friendly." },
+      { date: 3,  flag: "🇹🇭", cuisine: "Thai",            meal: "Green Curry with Brown Rice & Tofu",       tip: "Use coconut milk light for weight loss." },
+      { date: 4,  flag: "🇲🇦", cuisine: "Moroccan",        meal: "Chicken Tagine with Couscous",             tip: "Use wholegrain couscous. Batch-cook extra." },
+      { date: 5,  flag: "🍕", cuisine: "Order In",         meal: "Your Choice — Rest & Enjoy",               tip: "Opt for grilled over fried where possible." },
+      { date: 6,  flag: "🇰🇷", cuisine: "Korean",          meal: "Beef Bulgogi with Cauliflower Rice",       tip: "Muscle build: double the beef. Weight loss: skip rice." },
+      { date: 7,  flag: "🇹🇷", cuisine: "Turkish",         meal: "Chicken Shawarma Bowls with Quinoa",       tip: "Quinoa = complete protein. Great next-day lunch." },
+      { date: 8,  flag: "🇰🇪", cuisine: "Kenyan",          meal: "Nyama Choma, Ugali & Kachumbari",          tip: "Traditional east African. Batch Kachumbari for tomorrow." },
+      { date: 9,  flag: "🇬🇷", cuisine: "Greek",           meal: "Baked Salmon with Roasted Veg & Tzatziki", tip: "Omega-3 rich. Very weight-loss & muscle friendly." },
+      { date: 10, flag: "🇮🇳", cuisine: "Indian",          meal: "Butter Chicken (light) with Basmati Rice", tip: "Use Greek yogurt base instead of cream." },
+      { date: 11, flag: "🇪🇹", cuisine: "Ethiopian",       meal: "Injera with Misir Wot & Tibs",             tip: "Lentils = plant protein. Great shared-platter night." },
+      { date: 12, flag: "🍽️", cuisine: "Order In",         meal: "Your Choice — Rest & Enjoy",               tip: "Try a new restaurant or cuisine you haven't had." },
+      { date: 13, flag: "🇯🇵", cuisine: "Japanese",        meal: "Teriyaki Salmon, Edamame & Steamed Rice",  tip: "Muscle build: extra salmon fillet. Light & clean." },
+      { date: 14, flag: "🇱🇧", cuisine: "Lebanese",        meal: "Grilled Chicken, Fattoush & Lemon Rice",   tip: "Use brown rice. Perfect leftover lunch salad." },
+      { date: 15, flag: "🇳🇬", cuisine: "Nigerian",        meal: "Egusi Soup with Eba/Fufu",                 tip: "High in healthy fats. Weight loss: smaller fufu." },
+      { date: 16, flag: "🇲🇽", cuisine: "Mexican",         meal: "Chicken Fajita Bowls with Black Beans",    tip: "Black beans = muscle-friendly protein + fibre." },
+      { date: 17, flag: "🇮🇷", cuisine: "Persian",         meal: "Ghormeh Sabzi (Herb Stew) with Rice",      tip: "Rich in iron & flavour. Batch-cook more stew." },
+      { date: 18, flag: "🇮🇹", cuisine: "Italian",         meal: "Chicken Piccata with Zucchini Noodles",    tip: "Low-carb swap. High protein. Light & elegant." },
+      { date: 19, flag: "🍽️", cuisine: "Order In",         meal: "Your Choice — Rest & Enjoy",               tip: "Try Arabic meze or a Korean BBQ spot." },
+      { date: 20, flag: "🇧🇷", cuisine: "Brazilian",       meal: "Grilled Chicken, Black Beans & Rice",      tip: "Classic muscle meal. Add plantain for flavour." },
+      { date: 21, flag: "🇹🇳", cuisine: "Tunisian",        meal: "Shakshuka with Wholegrain Flatbread",      tip: "Egg-based = high protein, low cal. Veg-friendly." },
+      { date: 22, flag: "🇹🇷", cuisine: "Turkish",         meal: "Lamb Stew with Bulgur Wheat",              tip: "High protein + complex carbs. Great next-day lunch." },
+      { date: 23, flag: "🇰🇪", cuisine: "Kenyan",          meal: "Coconut Fish Curry with Steamed Rice",     tip: "Omega-3 fish. Use light coconut milk." },
+      { date: 24, flag: "🇪🇸", cuisine: "Spanish",         meal: "Chicken Paella with Saffron & Veg",        tip: "Use brown rice for extra fibre. Batch cook." },
+      { date: 25, flag: "🇲🇦", cuisine: "Moroccan",        meal: "Lentil Harira Soup with Flatbread",        tip: "Plant-based protein. Weight loss hero meal." },
+      { date: 26, flag: "🍽️", cuisine: "Order In",         meal: "Your Choice — Rest & Enjoy",               tip: "Celebrate end of week. Splurge a little!" },
+      { date: 27, flag: "🇹🇭", cuisine: "Thai",            meal: "Thai Basil Chicken Stir Fry with Brown Rice", tip: "Quick cook. Muscle-friendly high protein." },
+      { date: 28, flag: "🇱🇧", cuisine: "Lebanese",        meal: "Mujaddara (Lentil Rice) with Greek Salad", tip: "Plant protein. Great cold next day as salad." },
+      { date: 29, flag: "🇳🇬", cuisine: "Nigerian",        meal: "Pepper Soup with Yam",                    tip: "Healing & light. Good for digestion. Anti-inflammatory." },
+      { date: 30, flag: "🇯🇵", cuisine: "Japanese",        meal: "Chicken Ramen with Soft-Boiled Eggs",      tip: "Use light broth. Add extra egg for protein." },
+    ];
+
+    // Build full April day objects
+    function getDayData() {
+      const days = [];
+      for (let d = 1; d <= 30; d++) {
+        const date = new Date(2026, 3, d); // April = month 3
+        const jsDay = date.getDay(); // 0=Sun..6=Sat
+        const patternIdx = jsDay === 0 ? 6 : jsDay - 1;
+        const pattern = WEEK_PATTERN[patternIdx];
+        const dinner = DINNERS[d - 1];
+        
+        let discussionTopic = null;
+        if (pattern.activity === "discussion") {
+          const weekNum = Math.floor((d + 1) / 7);
+          discussionTopic = DISCUSSION_TOPICS[weekNum % DISCUSSION_TOPICS.length];
+        }
+        
+        days.push({
+          date: d,
+          dayName: ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"][jsDay],
+          jsDay,
+          patternIdx,
+          cook: pattern.cook,
+          activity: pattern.activity,
+          dinner,
+          discussionTopic,
+        });
+      }
+      return days;
+    }
+
+    const DAYS_DATA = getDayData();
+
+    const DAILY_RHYTHM = [
+      { time: "6:30 AM",  icon: "🧘", label: "Morning Meditation", detail: "15 min together — breathing, intentions, gratitude" },
+      { time: "7:00 AM",  icon: "☕", label: "Self-Serve Breakfast", detail: "Everyone makes their own. Fuel for goals." },
+      { time: "1:00 PM",  icon: "🥗", label: "Lunch", detail: "Leftovers from last night's dinner (batch-cooked)" },
+      { time: "5:30 PM",  icon: "💪", label: "Workout Window", detail: "Muscle build: weights/gym · Weight loss: cardio/walk · Option: yoga" },
+      { time: "7:30 PM",  icon: "🍳", label: "Dinner Prep Begins", detail: "Assigned cook starts. Others set the table." },
+      { time: "8:30 PM",  icon: "🍽️", label: "Dinner Together", detail: "No phones at the table. Eat as a household." },
+      { time: "9:30 PM",  icon: "✨", label: "Evening Activity", detail: "Movie / Discussion / Board Games / Jacuzzi / Sauna / Reflection" },
+      { time: "11:00 PM", icon: "🌙", label: "Wind Down", detail: "Dim lights, no screens, prepare for sleep." },
+    ];
+
+    // ─── MAIN REACT COMPONENT ──────────────────────────────────────────────
+    const { useState } = React;
+
+    function App() {
+      const [tab, setTab] = useState("calendar");
+      const [selectedDay, setSelectedDay] = useState(null);
+
+      return (
+        <div style={{ minHeight: "100vh", background: "#0d0b09", color: "#f0e8d8", fontFamily: "'Georgia', serif" }}>
+          {/* Header */}
+          <div style={{ textAlign: "center", padding: "40px 20px 24px" }}>
+            <div style={{ fontFamily: "'DM Sans'", fontSize: 11, letterSpacing: 4, color: "#c9a84c", textTransform: "uppercase", marginBottom: 8 }}>
+              Mistress Household · Dubai
+            </div>
+            <h1 style={{ fontFamily: "'Playfair Display'", fontSize: "clamp(28px,5vw,48px)", fontWeight: 900, background: "linear-gradient(135deg, #f0e8d8 20%, #c9a84c)", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent", lineHeight: 1.1 }}>
+              April 2026
+            </h1>
+            <p style={{ fontFamily: "'DM Sans'", color: "#6a5e4e", fontSize: 13, marginTop: 6 }}>Full Month Schedule · Print & Stick to Fridge</p>
+          </div>
+
+          {/* Tabs */}
+          <div className="no-print" style={{ display: "flex", justifyContent: "center", gap: 8, padding: "0 20px 32px", flexWrap: "wrap" }}>
+            {[["calendar","📅 April Calendar"],["rhythm","⏰ Daily Rhythm"],["menu","🍽️ Dinner Menu"],["legend","📋 Legend"]].map(([k,l]) => (
+              <button key={k} 
+                className={`tab-btn`} 
+                style={{
+                  cursor: "pointer",
+                  padding: "10px 20px",
+                  borderRadius: "30px",
+                  fontFamily: "'DM Sans'",
+                  fontSize: "13px",
+                  fontWeight: 500,
+                  letterSpacing: "0.5px",
+                  border: "none",
+                  transition: "all 0.2s",
+                  background: tab === k ? "#c9a84c" : "transparent",
+                  color: tab === k ? "#0d0b09" : "#9e8e72",
+                  border: tab === k ? "none" : "1px solid #2a2318"
+                }}
+                onClick={() => setTab(k)}>{l}</button>
+            ))}
+          </div>
+
+          <div style={{ maxWidth: 960, margin: "0 auto", padding: "0 16px 60px" }}>
+            {/* CALENDAR TAB */}
+            {tab === "calendar" && (
+              <div>
+                <div style={{ display: "grid", gridTemplateColumns: "repeat(7,1fr)", gap: 6, marginBottom: 6 }}>
+                  {["Mon","Tue","Wed","Thu","Fri","Sat","Sun"].map(d => (
+                    <div key={d} style={{ textAlign: "center", fontFamily: "'DM Sans'", fontSize: 11, letterSpacing: 2, color: "#6a5e4e", textTransform: "uppercase", padding: "6px 0" }}>{d}</div>
+                  ))}
+                </div>
+                <div style={{ display: "grid", gridTemplateColumns: "repeat(7,1fr)", gap: 6 }}>
+                  {[0,1].map(i => <div key={`empty-${i}`} />)}
+                  {DAYS_DATA.map((day) => {
+                    const cook = PEOPLE[day.cook];
+                    const act = ACTIVITIES[day.activity];
+                    const isSun = day.jsDay === 0;
+                    return (
+                      <div key={day.date}
+                        style={{
+                          borderRadius: "10px",
+                          cursor: "pointer",
+                          transition: "all 0.15s",
+                          border: selectedDay?.date === day.date ? "1px solid #c9a84c" : "1px solid transparent",
+                          minHeight: "90px",
+                          padding: "8px",
+                          display: "flex",
+                          flexDirection: "column",
+                          gap: "3px",
+                          background: isSun ? "#1a1108" : "#13110e"
+                        }}
+                        onClick={() => setSelectedDay(selectedDay?.date === day.date ? null : day)}
+                      >
+                        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                          <span style={{ fontFamily: "'Playfair Display'", fontSize: 15, fontWeight: 700, color: isSun ? "#c9a84c" : "#f0e8d8" }}>{day.date}</span>
+                          <span style={{ fontSize: 12 }}>{day.dinner.flag}</span>
+                        </div>
+                        <span style={{ display: "inline-block", padding: "2px 7px", borderRadius: "20px", fontFamily: "'DM Sans'", fontSize: "10px", fontWeight: 500, whiteSpace: "nowrap", background: `${cook.color}22`, color: cook.color, border: `1px solid ${cook.color}40` }}>
+                          {cook.emoji} {cook.name.split(" ")[0]}
+                        </span>
+                        <div style={{ fontFamily: "'DM Sans'", fontSize: 10, color: "#8a7a68", lineHeight: 1.3, marginTop: 1 }}>
+                          {day.dinner.meal.length > 28 ? day.dinner.meal.slice(0,26)+"…" : day.dinner.meal}
+                        </div>
+                        <span style={{ display: "inline-block", padding: "2px 7px", borderRadius: "20px", fontFamily: "'DM Sans'", fontSize: "10px", fontWeight: 500, whiteSpace: "nowrap", background: `${act.color}20`, color: act.color, marginTop: "auto" }}>
+                          {act.emoji} {act.label.split(" ")[0]} {act.label.split(" ")[1] || ""}
+                        </span>
+                      </div>
+                    );
+                  })}
+                </div>
+                <div style={{ marginTop: 20, display: "flex", gap: 8, flexWrap: "wrap", justifyContent: "center" }}>
+                  {Object.entries(PEOPLE).slice(0,3).map(([k,p]) => (
+                    <span key={k} style={{ display: "inline-block", padding: "4px 12px", borderRadius: "20px", fontFamily: "'DM Sans'", fontSize: "12px", fontWeight: 500, background: `${p.color}22`, color: p.color, border: `1px solid ${p.color}40` }}>
+                      {p.emoji} {p.name} cooks
+                    </span>
+                  ))}
+                  <span style={{ display: "inline-block", padding: "4px 12px", borderRadius: "20px", fontFamily: "'DM Sans'", fontSize: "12px", fontWeight: 500, background: "#e0705022", color: "#e07050", border: "1px solid #e0705040" }}>🍽️ Order In / Go Out (Sundays)</span>
+                </div>
+              </div>
+            )}
+
+            {/* DAILY RHYTHM TAB */}
+            {tab === "rhythm" && (
+              <div style={{ maxWidth: 640, margin: "0 auto" }}>
+                <h2 style={{ fontFamily: "'Playfair Display'", fontSize: 28, marginBottom: 8, color: "#f0e8d8" }}>Daily Household Rhythm</h2>
+                <p style={{ fontFamily: "'DM Sans'", fontSize: 13, color: "#6a5e4e", marginBottom: 28 }}>Every day follows this structure. Sunday dinner is replaced with dining out.</p>
+                <div style={{ background: "#13110e", border: "1px solid #2a2318", borderRadius: 16, padding: "8px 24px" }}>
+                  {DAILY_RHYTHM.map((r, i) => (
+                    <div key={i} style={{ display: "flex", gap: 16, alignItems: "flex-start", padding: "14px 0", borderBottom: i === DAILY_RHYTHM.length-1 ? "none" : "1px solid #1e1a14" }}>
+                      <div style={{ minWidth: 72, fontFamily: "'DM Sans'", fontSize: 13, fontWeight: 500, color: "#c9a84c" }}>{r.time}</div>
+                      <span style={{ fontSize: 22, minWidth: 32 }}>{r.icon}</span>
+                      <div>
+                        <div style={{ fontFamily: "'Playfair Display'", fontSize: 17, color: "#f0e8d8", marginBottom: 3 }}>{r.label}</div>
+                        <div style={{ fontFamily: "'DM Sans'", fontSize: 12, color: "#6a5e4e", lineHeight: 1.5 }}>{r.detail}</div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+                <h3 style={{ fontFamily: "'Playfair Display'", fontSize: 22, margin: "32px 0 16px", color: "#f0e8d8" }}>Evening Activities by Day</h3>
+                <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+                  {WEEK_PATTERN.map((p, i) => {
+                    const act = ACTIVITIES[p.activity];
+                    const cook = PEOPLE[p.cook];
+                    return (
+                      <div key={i} style={{ background: "#13110e", border: "1px solid #1e1a14", borderRadius: 12, padding: "14px 18px", display: "flex", alignItems: "center", gap: 14 }}>
+                        <div style={{ minWidth: 44, fontFamily: "'DM Sans'", fontSize: 13, fontWeight: 500, color: "#9e8e72" }}>{p.day}</div>
+                        <span style={{ fontSize: 22 }}>{act.emoji}</span>
+                        <div style={{ flex: 1 }}>
+                          <div style={{ fontFamily: "'Playfair Display'", fontSize: 16, color: act.color }}>{act.label}</div>
+                          {p.day === "Tue" && <div style={{ fontFamily: "'DM Sans'", fontSize: 11, color: "#5a5040", marginTop: 2 }}>Topics rotate weekly · see calendar</div>}
+                        </div>
+                        <span style={{ display: "inline-block", padding: "2px 7px", borderRadius: "20px", fontFamily: "'DM Sans'", fontSize: "10px", fontWeight: 500, background: `${cook.color}22`, color: cook.color }}>{cook.emoji} {cook.name.split(" ")[0]}</span>
+                      </div>
+                    );
+                  })}
+                </div>
+                <div style={{ marginTop: 28, background: "#13110e", border: "1px solid #c9a84c30", borderRadius: 16, padding: "20px 24px" }}>
+                  <div style={{ fontFamily: "'DM Sans'", fontSize: 11, letterSpacing: 3, color: "#c9a84c", textTransform: "uppercase", marginBottom: 12 }}>💡 Wellness Notes</div>
+                  {[
+                    ["👑 Weight Loss Goal","Choose smaller portions of rice/carbs · Prioritise protein & veg · Cardio 5:30 PM · Jacuzzi & sauna aid recovery"],
+                    ["🌿 Muscle Building","Double protein portions · Don't skip dinner · Weights at 5:30 PM · High-protein breakfasts"],
+                    ["⭐ Balanced","Eat intuitively · Join workouts when energy allows · Meditation is key"],
+                    ["🧘 Daily Meditation","6:30 AM together — even 10 minutes. Gratitude + breath. Sets the tone."],
+                    ["📖 Saturday Reflection","Journal independently then share one insight. What went well? What to shift?"],
+                  ].map(([title, note], idx) => (
+                    <div key={idx} style={{ marginBottom: 12 }}>
+                      <div style={{ fontFamily: "'DM Sans'", fontSize: 13, fontWeight: 500, color: "#d4c4a8" }}>{title}</div>
+                      <div style={{ fontFamily: "'DM Sans'", fontSize: 12, color: "#6a5e4e", lineHeight: 1.5, marginTop: 2 }}>{note}</div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* MENU TAB */}
+            {tab === "menu" && (
+              <div style={{ maxWidth: 700, margin: "0 auto" }}>
+                <h2 style={{ fontFamily: "'Playfair Display'", fontSize: 28, marginBottom: 6, color: "#f0e8d8" }}>April Dinner Menu</h2>
+                <p style={{ fontFamily: "'DM Sans'", fontSize: 13, color: "#6a5e4e", marginBottom: 24 }}>Cook enough for dinner + next day's lunch. International rotation — African · Arabic · Asian · European.</p>
+                <div style={{ background: "#13110e", border: "1px solid #2a2318", borderRadius: 16, padding: "8px 20px" }}>
+                  {DAYS_DATA.map((day) => {
+                    const cook = PEOPLE[day.cook];
+                    const isSun = day.jsDay === 0;
+                    return (
+                      <div key={day.date} style={{ display: "grid", gridTemplateColumns: "36px 24px 1fr", gap: "10px", alignItems: "flex-start", padding: "12px 0", borderBottom: "1px solid #1a1610" }}>
+                        <div style={{ fontFamily: "'Playfair Display'", fontSize: 15, fontWeight: 700, color: isSun ? "#c9a84c" : "#f0e8d8" }}>
+                          Apr {day.date}
+                          <div style={{ fontFamily: "'DM Sans'", fontSize: 10, color: "#5a5040", fontWeight: 400 }}>{day.dayName}</div>
+                        </div>
+                        <span style={{ fontSize: 18 }}>{day.dinner.flag}</span>
+                        <div>
+                          <div style={{ fontFamily: "'DM Sans'", fontSize: 13, color: "#d4c4a8", fontWeight: 500 }}>{day.dinner.meal}</div>
+                          <div style={{ display: "flex", gap: 6, marginTop: 4, alignItems: "center", flexWrap: "wrap" }}>
+                            <span style={{ display: "inline-block", padding: "2px 7px", borderRadius: "20px", fontFamily: "'DM Sans'", fontSize: "10px", fontWeight: 500, background: `${cook.color}20`, color: cook.color }}>{cook.emoji} {cook.name.split(" ")[0]}</span>
+                            <span style={{ fontFamily: "'DM Sans'", fontSize: 11, color: "#5a5040" }}>{day.dinner.tip}</span>
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
+            {/* LEGEND TAB */}
+            {tab === "legend" && (
+              <div style={{ maxWidth: 640, margin: "0 auto", display: "flex", flexDirection: "column", gap: 20 }}>
+                <div style={{ background: "#13110e", border: "1px solid #2a2318", borderRadius: 16, padding: "24px" }}>
+                  <div style={{ fontFamily: "'DM Sans'", fontSize: 11, letterSpacing: 3, color: "#c9a84c", textTransform: "uppercase", marginBottom: 16 }}>🏠 House Rules</div>
+                  {[
+                    ["🍳","Whoever cooks → washes ALL dishes & cleans kitchen"],
+                    ["🚫","No cooking for one person. Cook for everyone."],
+                    ["🥣","Breakfast is self-service — make your own"],
+                    ["🥡","Always batch-cook so lunch next day = yesterday's dinner"],
+                    ["🍽️","Sunday is ORDER IN or GO OUT. No cooking."],
+                  ].map(([icon, rule], idx) => (
+                    <div key={idx} style={{ display: "flex", gap: 12, marginBottom: 10, alignItems: "flex-start" }}>
+                      <span style={{ fontSize: 18 }}>{icon}</span>
+                      <span style={{ fontFamily: "'DM Sans'", fontSize: 13, color: "#d4c4a8", lineHeight: 1.5 }}>{rule}</span>
+                    </div>
+                  ))}
+                </div>
+                <div style={{ background: "#13110e", border: "1px solid #2a2318", borderRadius: 16, padding: "24px" }}>
+                  <div style={{ fontFamily: "'DM Sans'", fontSize: 11, letterSpacing: 3, color: "#c9a84c", textTransform: "uppercase", marginBottom: 16 }}>👥 Household Members</div>
+                  {[
+                    [PEOPLE.mistress, "The Boss · Cooks Wed & Fri · Owns the vision"],
+                    [PEOPLE.sanchez, "Common Areas · Cooks Mon & Thu · Sitting room, bay & toilet daily"],
+                    [PEOPLE.bashar, "Private Suite · Cooks Tue & Sat · Mistress's room & washroom daily"],
+                  ].map(([p, role], idx) => (
+                    <div key={idx} style={{ display: "flex", gap: 12, marginBottom: 14, alignItems: "flex-start" }}>
+                      <span style={{ fontSize: 22 }}>{p.emoji}</span>
+                      <div>
+                        <div style={{ fontFamily: "'Playfair Display'", fontSize: 16, color: p.color }}>{p.name}</div>
+                        <div style={{ fontFamily: "'DM Sans'", fontSize: 12, color: "#6a5e4e", marginTop: 2 }}>{role}</div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+                <div style={{ background: "#13110e", border: "1px solid #2a2318", borderRadius: 16, padding: "24px" }}>
+                  <div style={{ fontFamily: "'DM Sans'", fontSize: 11, letterSpacing: 3, color: "#c9a84c", textTransform: "uppercase", marginBottom: 16 }}>🗓️ Weekly Activities</div>
+                  {Object.entries(ACTIVITIES).map(([k, a]) => (
+                    <div key={k} style={{ display: "flex", gap: 12, marginBottom: 10, alignItems: "center" }}>
+                      <span style={{ fontSize: 20, minWidth: 28 }}>{a.emoji}</span>
+                      <span style={{ display: "inline-block", padding: "2px 7px", borderRadius: "20px", fontFamily: "'DM Sans'", fontSize: "10px", fontWeight: 500, background: `${a.color}20`, color: a.color }}>{a.label}</span>
+                    </div>
+                  ))}
+                </div>
+                <div style={{ background: "#13110e", border: "1px solid #7c9e8740", borderRadius: 16, padding: "24px" }}>
+                  <div style={{ fontFamily: "'DM Sans'", fontSize: 11, letterSpacing: 3, color: "#7c9e87", textTransform: "uppercase", marginBottom: 16 }}>🎯 Tuesday Discussion Topics</div>
+                  {DISCUSSION_TOPICS.map((t, idx) => (
+                    <div key={idx} style={{ display: "flex", gap: 12, marginBottom: 8 }}>
+                      <span style={{ fontFamily: "'DM Sans'", fontSize: 12, color: "#6a5e4e", minWidth: 52 }}>Week {idx+1}</span>
+                      <span style={{ fontFamily: "'DM Sans'", fontSize: 13, color: "#d4c4a8" }}>{t}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* Modal for day detail */}
+          {selectedDay && (
+            <div className="no-print" style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.75)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 100, padding: "20px" }} onClick={() => setSelectedDay(null)}>
+              <div style={{ background: "#17140f", border: "1px solid #3a2e1c", borderRadius: "20px", maxWidth: "480px", width: "100%", padding: "32px", maxHeight: "90vh", overflowY: "auto" }} onClick={e => e.stopPropagation()}>
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 20 }}>
+                  <div>
+                    <div style={{ fontFamily: "'DM Sans'", fontSize: 11, letterSpacing: 3, color: "#6a5e4e", textTransform: "uppercase" }}>April {selectedDay.date}, 2026</div>
+                    <h2 style={{ fontFamily: "'Playfair Display'", fontSize: 28, color: "#f0e8d8", marginTop: 4 }}>{selectedDay.dayName} {selectedDay.dinner.flag}</h2>
+                  </div>
+                  <button onClick={() => setSelectedDay(null)} style={{ background: "none", border: "none", color: "#6a5e4e", fontSize: 22, cursor: "pointer" }}>✕</button>
+                </div>
+                {[
+                  ["🍳 Who Cooks", PEOPLE[selectedDay.cook].name, PEOPLE[selectedDay.cook].color],
+                  ["🌍 Cuisine", `${selectedDay.dinner.flag} ${selectedDay.dinner.cuisine}`, "#d4c4a8"],
+                  ["🍽️ Dinner", selectedDay.dinner.meal, "#d4c4a8"],
+                  ["💡 Health Tip", selectedDay.dinner.tip, "#9e8e72"],
+                  [ACTIVITIES[selectedDay.activity].emoji + " Evening", ACTIVITIES[selectedDay.activity].label, ACTIVITIES[selectedDay.activity].color],
+                  ...(selectedDay.discussionTopic ? [["💬 Topic", selectedDay.discussionTopic, "#e8a84c"]] : []),
+                ].map(([label, value, color], idx) => (
+                  <div key={idx} style={{ marginBottom: 14, paddingBottom: 14, borderBottom: idx < 4 ? "1px solid #1e1a14" : "none" }}>
+                    <div style={{ fontFamily: "'DM Sans'", fontSize: 11, color: "#5a5040", textTransform: "uppercase", letterSpacing: 1, marginBottom: 4 }}>{label}</div>
+                    <div style={{ fontFamily: "'DM Sans'", fontSize: 15, color }}>{value}</div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+  </script>
+</body>
+</html>
